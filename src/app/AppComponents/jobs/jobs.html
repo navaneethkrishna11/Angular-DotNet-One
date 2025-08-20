@@ -1,0 +1,429 @@
+
+    <style>
+        .job-card {
+            transition: all 0.3s ease;
+            border: 1px solid #e0e0e0;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            background: #fff;
+        }
+        .job-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            border-color: #007bff;
+        }
+        .company-logo {
+            width: 60px;
+            height: 60px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: #f8f9fa;
+            padding: 8px;
+        }
+        .job-title {
+            color: #2c3e50;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .company-name {
+            color: #6c757d;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+        }
+        .job-details {
+            font-size: 0.85rem;
+        }
+        .badge-custom {
+            font-size: 0.75rem;
+            padding: 5px 10px;
+        }
+        .salary-text {
+            color: #28a745;
+            font-weight: 600;
+        }
+        .search-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 0;
+            margin-bottom: 30px;
+        }
+        .filter-section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .btn-apply {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+        .btn-apply:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(0,123,255,0.3);
+        }
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-urgent {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .status-closing {
+            background: #fff3cd;
+            color: #856404;
+        }
+    </style>
+
+
+<body>
+
+    <div class="search-section">
+        <div class="container">
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <h2 class="text-center mb-4">Find Your Dream Job</h2>
+                    <div class="input-group input-group-lg">
+                        <input type="text" id="searchInput" class="form-control" placeholder="Search jobs by title, company, or skills...">
+                        <button class="btn btn-light" type="button" onclick="searchJobs()">
+                            <i class="fas fa-search"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Filters Section -->
+        <div class="filter-section">
+            <div class="row">
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Experience Level</label>
+                    <select id="experienceFilter" class="form-select" onchange="filterJobs()">
+                        <option value="">All Experience</option>
+                        <option value="Entry Level">Entry Level (0-2 years)</option>
+                        <option value="Mid Level">Mid Level (2-5 years)</option>
+                        <option value="Senior Level">Senior Level (5+ years)</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Salary Range</label>
+                    <select id="salaryFilter" class="form-select" onchange="filterJobs()">
+                        <option value="">All Salaries</option>
+                        <option value="0-50000">₹0 - ₹5 LPA</option>
+                        <option value="50000-100000">₹5 - ₹10 LPA</option>
+                        <option value="100000-200000">₹10 - ₹20 LPA</option>
+                        <option value="200000+">₹20+ LPA</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">City</label>
+                    <select id="cityFilter" class="form-select" onchange="filterJobs()">
+                        <option value="">All Cities</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Bangalore">Bangalore</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Pune">Pune</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label fw-bold">Sort By</label>
+                    <select id="sortFilter" class="form-select" onchange="filterJobs()">
+                        <option value="">Latest Posted</option>
+                        <option value="salary-high">Salary (High to Low)</option>
+                        <option value="salary-low">Salary (Low to High)</option>
+                        <option value="company">Company Name</option>
+                    </select>
+                </div>
+            </div>
+            <div class="row mt-3">
+                <div class="col-12">
+                    <button class="btn btn-outline-secondary" onclick="clearFilters()">
+                        <i class="fas fa-times me-1"></i>Clear Filters
+                    </button>
+                    <span id="jobCount" class="ms-3 text-muted">Showing all jobs</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Jobs Listing -->
+        <div id="jobsList">
+            <!-- Jobs will be populated by JavaScript -->
+        </div>
+
+        <!-- No Results Message -->
+        <div id="noResults" class="text-center py-5" style="display: none;">
+            <i class="fas fa-search fa-3x text-muted mb-3"></i>
+            <h4 class="text-muted">No jobs found</h4>
+            <p class="text-muted">Try adjusting your search criteria</p>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Sample job data
+        const jobs = [
+            {
+                id: 1,
+                company: "Tech Solutions India",
+                logo: "https://via.placeholder.com/60x60/007bff/white?text=TSI",
+                role: "Full Stack Developer",
+                vacancy: 5,
+                salary: 120000,
+                salaryText: "₹8-12 LPA",
+                city: "Bangalore",
+                experience: "Mid Level",
+                status: "Active",
+                description: "React, Node.js, MongoDB experience required"
+            },
+            {
+                id: 2,
+                company: "Digital Innovations",
+                logo: "https://via.placeholder.com/60x60/28a745/white?text=DI",
+                role: "Data Scientist",
+                vacancy: 3,
+                salary: 180000,
+                salaryText: "₹15-18 LPA",
+                city: "Mumbai",
+                experience: "Senior Level",
+                status: "Urgent",
+                description: "Python, ML, AI expertise needed"
+            },
+            {
+                id: 3,
+                company: "StartupHub",
+                logo: "https://via.placeholder.com/60x60/17a2b8/white?text=SH",
+                role: "UI/UX Designer",
+                vacancy: 2,
+                salary: 80000,
+                salaryText: "₹6-8 LPA",
+                city: "Delhi",
+                experience: "Mid Level",
+                status: "Active",
+                description: "Figma, Adobe Creative Suite required"
+            },
+            {
+                id: 4,
+                company: "CloudTech Systems",
+                logo: "https://via.placeholder.com/60x60/dc3545/white?text=CTS",
+                role: "DevOps Engineer",
+                vacancy: 4,
+                salary: 150000,
+                salaryText: "₹12-15 LPA",
+                city: "Hyderabad",
+                experience: "Senior Level",
+                status: "Active",
+                description: "AWS, Docker, Kubernetes experience"
+            },
+            {
+                id: 5,
+                company: "WebCorp Solutions",
+                logo: "https://via.placeholder.com/60x60/6f42c1/white?text=WCS",
+                role: "Frontend Developer",
+                vacancy: 3,
+                salary: 70000,
+                salaryText: "₹5-7 LPA",
+                city: "Pune",
+                experience: "Entry Level",
+                status: "Closing Soon",
+                description: "React, JavaScript, CSS expertise"
+            },
+            {
+                id: 6,
+                company: "DataFlow Analytics",
+                logo: "https://via.placeholder.com/60x60/fd7e14/white?text=DFA",
+                role: "Business Analyst",
+                vacancy: 2,
+                salary: 90000,
+                salaryText: "₹7-9 LPA",
+                city: "Chennai",
+                experience: "Mid Level",
+                status: "Active",
+                description: "SQL, Excel, Business Intelligence"
+            },
+            {
+                id: 7,
+                company: "MobileTech",
+                logo: "https://via.placeholder.com/60x60/e83e8c/white?text=MT",
+                role: "Mobile App Developer",
+                vacancy: 6,
+                salary: 100000,
+                salaryText: "₹8-10 LPA",
+                city: "Bangalore",
+                experience: "Mid Level",
+                status: "Urgent",
+                description: "React Native, Flutter development"
+            },
+            {
+                id: 8,
+                company: "CyberSecure Ltd",
+                logo: "https://via.placeholder.com/60x60/20c997/white?text=CSL",
+                role: "Cybersecurity Specialist",
+                vacancy: 1,
+                salary: 250000,
+                salaryText: "₹20-25 LPA",
+                city: "Mumbai",
+                experience: "Senior Level",
+                status: "Active",
+                description: "Network security, penetration testing"
+            }
+        ];
+
+        let filteredJobs = [...jobs];
+
+        function renderJobs(jobsToRender) {
+            const jobsList = document.getElementById('jobsList');
+            const noResults = document.getElementById('noResults');
+            
+            if (jobsToRender.length === 0) {
+                jobsList.innerHTML = '';
+                noResults.style.display = 'block';
+                updateJobCount(0);
+                return;
+            }
+
+            noResults.style.display = 'none';
+            
+            jobsList.innerHTML = jobsToRender.map(job => `
+                <div class="job-card p-4">
+                    <div class="row align-items-center">
+                        <div class="col-md-1 text-center mb-3 mb-md-0">
+                            <img src="${job.logo}" alt="${job.company}" class="company-logo">
+                        </div>
+                        <div class="col-md-3">
+                            <h5 class="job-title">${job.role}</h5>
+                            <div class="company-name">${job.company}</div>
+                            <div class="job-details text-muted">
+                                <i class="fas fa-map-marker-alt me-1"></i>${job.city}
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="job-details">
+                                <strong>Vacancies:</strong><br>
+                                <span class="badge bg-primary">${job.vacancy} positions</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="job-details">
+                                <strong>Package:</strong><br>
+                                <span class="salary-text">${job.salaryText}</span>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="job-details">
+                                <strong>Experience:</strong><br>
+                                <small class="text-muted">${job.experience}</small>
+                            </div>
+                        </div>
+                        <div class="col-md-1">
+                            <span class="badge badge-custom ${getStatusClass(job.status)}">${job.status}</span>
+                        </div>
+                        <div class="col-md-1 text-center">
+                            <button class="btn btn-primary btn-apply" onclick="applyJob(${job.id})">
+                                <i class="fas fa-paper-plane me-1"></i>Apply
+                            </button>
+                        </div>
+                    </div>
+                    <div class="row mt-2">
+                        <div class="col-12">
+                            <small class="text-muted">${job.description}</small>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+            
+            updateJobCount(jobsToRender.length);
+        }
+
+        function getStatusClass(status) {
+            switch(status) {
+                case 'Active': return 'status-active';
+                case 'Urgent': return 'status-urgent';
+                case 'Closing Soon': return 'status-closing';
+                default: return 'bg-secondary';
+            }
+        }
+
+        function updateJobCount(count) {
+            document.getElementById('jobCount').textContent = 
+                count === jobs.length ? 'Showing all jobs' : `Showing ${count} of ${jobs.length} jobs`;
+        }
+
+        function searchJobs() {
+            filterJobs();
+        }
+
+        function filterJobs() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const experience = document.getElementById('experienceFilter').value;
+            const salaryRange = document.getElementById('salaryFilter').value;
+            const city = document.getElementById('cityFilter').value;
+            const sortBy = document.getElementById('sortFilter').value;
+
+            filteredJobs = jobs.filter(job => {
+                const matchesSearch = !searchTerm || 
+                    job.role.toLowerCase().includes(searchTerm) ||
+                    job.company.toLowerCase().includes(searchTerm) ||
+                    job.description.toLowerCase().includes(searchTerm);
+                
+                const matchesExperience = !experience || job.experience === experience;
+                const matchesCity = !city || job.city === city;
+                
+                let matchesSalary = true;
+                if (salaryRange) {
+                    const [min, max] = salaryRange.split('-').map(s => s.replace('+', ''));
+                    if (max) {
+                        matchesSalary = job.salary >= parseInt(min) && job.salary <= parseInt(max);
+                    } else {
+                        matchesSalary = job.salary >= parseInt(min);
+                    }
+                }
+
+                return matchesSearch && matchesExperience && matchesCity && matchesSalary;
+            });
+
+            // Sort jobs
+            if (sortBy === 'salary-high') {
+                filteredJobs.sort((a, b) => b.salary - a.salary);
+            } else if (sortBy === 'salary-low') {
+                filteredJobs.sort((a, b) => a.salary - b.salary);
+            } else if (sortBy === 'company') {
+                filteredJobs.sort((a, b) => a.company.localeCompare(b.company));
+            }
+
+            renderJobs(filteredJobs);
+        }
+
+        function clearFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('experienceFilter').value = '';
+            document.getElementById('salaryFilter').value = '';
+            document.getElementById('cityFilter').value = '';
+            document.getElementById('sortFilter').value = '';
+            filteredJobs = [...jobs];
+            renderJobs(filteredJobs);
+        }
+
+        function applyJob(jobId) {
+            const job = jobs.find(j => j.id === jobId);
+            alert(`Application submitted for ${job.role} at ${job.company}!\n\nWe'll contact you soon.`);
+        }
+
+        // Add search on Enter key
+        document.getElementById('searchInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchJobs();
+            }
+        });
+
+        // Initial render
+        renderJobs(jobs);
+    </script>
+</body>
